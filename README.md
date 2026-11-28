@@ -6,6 +6,18 @@ Built with a clean **HTML/CSS/JS** frontend deployed on **Vercel**, a **FastAPI*
 
 ---
 
+## 🔗 Live Demo
+
+| Service | URL |
+| :--- | :--- |
+| 🎨 **Frontend** | [flightguard-autonomous-systems.vercel.app](https://flightguard-autonomous-systems.vercel.app/) |
+| ⚡ **Backend API** | [flightguard-api-z0tf.onrender.com](https://flightguard-api-z0tf.onrender.com/) |
+| 📘 **API Docs** | [flightguard-api-z0tf.onrender.com/docs](https://flightguard-api-z0tf.onrender.com/docs) |
+
+> The backend runs on Render's free plan, so the first request after inactivity may take 30–60 seconds to wake up.
+
+---
+
 ## 🚀 Key Capabilities
 
 * **🎯 Failure Risk Classification:** Stacking ensemble classifier (`RandomForestClassifier` + `GradientBoostingClassifier` + `LogisticRegression` meta-learner inside a `StandardScaler` pipeline) trained on telemetry features (`operating_hours`, `vibration_level`, `egt_celsius`, `ambient_temp_c`).
@@ -166,10 +178,10 @@ pytest -v
 | :--- | :--- | :--- | :--- |
 | 📦 **Source Code** | GitHub | [github.com](https://github.com/) | [pushkars17/flightguard-autonomous-systems](https://github.com/pushkars17/flightguard-autonomous-systems) |
 | 🎨 **Frontend** (HTML/CSS/JS) | ▲ Vercel | [vercel.com](https://vercel.com/) | [flightguard-autonomous-systems.vercel.app](https://flightguard-autonomous-systems.vercel.app) |
-| ⚡ **Backend** (FastAPI) | 🚀 Render | [render.com](https://render.com/) | [flightguard-api.onrender.com](https://flightguard-api.onrender.com) |
+| ⚡ **Backend** (FastAPI) | 🚀 Render | [render.com](https://render.com/) | [flightguard-api-z0tf.onrender.com](https://flightguard-api-z0tf.onrender.com) |
 | 💾 **Database** | SQLite | [sqlite.org](https://www.sqlite.org/) | `db/flightguard.db` |
 
-> Interactive API docs: [flightguard-api.onrender.com/docs](https://flightguard-api.onrender.com/docs)
+> Interactive API docs: [flightguard-api-z0tf.onrender.com/docs](https://flightguard-api-z0tf.onrender.com/docs)
 
 ---
 
