@@ -2,21 +2,21 @@
 
 **FlightGuard Autonomous Systems** is a full-stack aerospace telemetry monitoring, predictive maintenance, Remaining Useful Life (RUL) estimation, Explainable AI (XAI) attribution, and multi-agent compliance auditing platform.
 
-Built with a clean **HTML/CSS/JS** frontend deployed on **Vercel**, a **FastAPI** backend service, modular **multi-agent** and **ensemble ML** pipelines, and **MongoDB** persistence with an automatic local **SQLite** fallback.
+Built with a clean **HTML/CSS/JS** frontend deployed on **Vercel**, a **FastAPI** backend service deployed on **Render**, modular **multi-agent** and **ensemble ML** pipelines, and local **SQLite** (`db/flightguard.db`) persistence.
 
 ---
 
 ## 🚀 Key Capabilities
 
-* 🎯 **Failure Risk Classification:** Stacking ensemble classifier (`RandomForestClassifier` + `GradientBoostingClassifier` + `LogisticRegression` meta-learner inside a `StandardScaler` pipeline) trained on telemetry features (`operating_hours`, `vibration_level`, `egt_celsius`, `ambient_temp_c`).
-* ⏳ **Remaining Useful Life (RUL) Estimation:** Physics-informed and risk-adjusted RUL estimator computing expected operating hours remaining under thermal, vibration, and airframe stress.
-* 🔍 **Explainable AI (XAI) Attribution:** Local feature attribution engine ranking each telemetry input by impact direction and percentage contribution so maintenance teams know *why* a risk score was raised.
-* 🤖 **Decoupled Multi-Agent Layer (`agents/`):**
+* **🎯 Failure Risk Classification:** Stacking ensemble classifier (`RandomForestClassifier` + `GradientBoostingClassifier` + `LogisticRegression` meta-learner inside a `StandardScaler` pipeline) trained on telemetry features (`operating_hours`, `vibration_level`, `egt_celsius`, `ambient_temp_c`).
+* **⏳ Remaining Useful Life (RUL) Estimation:** Physics-informed and risk-adjusted RUL estimator computing expected operating hours remaining under thermal, vibration, and airframe stress.
+* **🔍 Explainable AI (XAI) Attribution:** Local feature attribution engine ranking each telemetry input by impact direction and percentage contribution so maintenance teams know *why* a risk score was raised.
+* **🤖 Decoupled Multi-Agent Layer (`agents/`):**
   * `telemetry_agent.py` (`TelemetryMonitoringAgent`): Detects threshold anomalies and assigns `NOMINAL`, `MODERATE`, `ELEVATED`, or `CRITICAL` tiers.
   * `xai_audit_agent.py` (`XAIAuditAgent`): Maps risk tier and RUL to actionable maintenance windows (`Immediate Action (< 48 Hours)`, `Schedule Within 2 Weeks`, `Routine Next Check`, `Nominal / Healthy`) and compiles compliance audit summaries.
   * `orchestrator.py` (`FlightGuardOrchestrator`): Coordinates `ml_models/` and `agents/` into a single unified audit payload.
-* 🗄️ **Dual-Mode Persistence (`db/`):** Uses **MongoDB** (`MONGODB_URI` / `MONGO_DB_NAME`) for cloud deployments and seamlessly falls back to local **SQLite** (`db/flightguard.db`) when `MONGODB_URI` is unset.
-* 🖥️ **Zero-Streamlit Web Console (`frontend/`):** Lightweight HTML, CSS, and Vanilla JS dashboard with one-click telemetry presets (`Nominal`, `Elevated`, `Critical`), live API health checks, XAI driver breakdown, risk-tier filtering, and persisted audit history.
+* **💾 Local SQLite Persistence (`db/`):** Stores telemetry audit records in `db/flightguard.db` (`telemetry_audits` table) via `db/database.py` with support for `limit` and `risk_tier` filtering.
+* **🖥️ Zero-Streamlit Web Console (`frontend/`):** Lightweight HTML, CSS, and Vanilla JS dashboard with one-click telemetry presets (`Nominal`, `Elevated`, `Critical`), live API health checks, XAI driver breakdown, risk-tier filtering, and persisted audit history.
 
 ---
 
@@ -24,13 +24,14 @@ Built with a clean **HTML/CSS/JS** frontend deployed on **Vercel**, a **FastAPI*
 
 | Layer | Technologies & Tools |
 | :--- | :--- |
-| 🎨 **Frontend** | HTML5, CSS3, Vanilla JavaScript (`async/await`, Fetch API, `localStorage`) |
-| ▲ **Frontend Hosting** | Vercel (`frontend/vercel.json` SPA/static routing) |
-| ⚡ **Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, Starlette CORSMiddleware |
-| 🧠 **Machine Learning & XAI** | scikit-learn (`StackingClassifier`, `RandomForestClassifier`, `GradientBoostingClassifier`, `LogisticRegression`, `StandardScaler`, `Pipeline`), NumPy, pandas |
-| 🤖 **Multi-Agent Architecture** | Custom Python agent classes (`TelemetryMonitoringAgent`, `XAIAuditAgent`, `FlightGuardOrchestrator`) |
-| 🗄️ **Database** | MongoDB (`pymongo`, `telemetry_audits` collection) with automatic local SQLite (`sqlite3`) fallback |
-| 🧪 **Testing & Tooling** | `pytest`, FastAPI `TestClient`, `httpx`, Git, `.gitignore`, `.gitattributes` |
+| **🎨 Frontend** | HTML5, CSS3, Vanilla JavaScript (`async/await`, Fetch API, `localStorage`) |
+| **▲ Frontend Hosting** | Vercel (`frontend/vercel.json` SPA/static routing) |
+| **⚡ Backend API** | Python 3.11+, FastAPI, Uvicorn, Pydantic v2, Starlette CORSMiddleware |
+| **🚀 Backend Hosting** | Render (`uvicorn backend.api:app --host 0.0.0.0 --port $PORT`) |
+| **🧠 Machine Learning & XAI** | scikit-learn (`StackingClassifier`, `RandomForestClassifier`, `GradientBoostingClassifier`, `LogisticRegression`, `StandardScaler`, `Pipeline`), NumPy, pandas |
+| **🤖 Multi-Agent Architecture** | Custom Python agent classes (`TelemetryMonitoringAgent`, `XAIAuditAgent`, `FlightGuardOrchestrator`) |
+| **💾 Database** | SQLite (`sqlite3`, `db/flightguard.db`, `telemetry_audits` table) |
+| **🧪 Testing & Tooling** | `pytest`, FastAPI `TestClient`, `httpx`, Git, `.gitignore`, `.gitattributes` |
 
 ---
 
@@ -47,10 +48,10 @@ flightguard-autonomous-systems/
 │   ├── __init__.py
 │   ├── api.py                        # FastAPI application, routes & CORS middleware
 │   ├── schemas.py                    # Pydantic request/response validation schemas
-│   └── engine.py                     # Service layer bridging orchestrator and database
+│   └── engine.py                     # Service layer bridging orchestrator and SQLite database
 ├── db/
 │   ├── __init__.py
-│   └── database.py                   # MongoDB (MONGODB_URI) + local SQLite fallback
+│   └── database.py                   # SQLite database initialization & CRUD operations
 ├── frontend/
 │   ├── index.html                    # Telemetry input, XAI readout & audit history UI
 │   ├── styles.css                    # Responsive dark telemetry dashboard styling
@@ -79,7 +80,7 @@ flightguard-autonomous-systems/
 1. **Client** (`frontend/`) sends a telemetry payload via `POST /audit` to the FastAPI backend.
 2. **Validation** (`backend/schemas.py`) validates numeric bounds and required fields using `TelemetryAuditRequest`.
 3. **Orchestration** (`agents/orchestrator.py`) runs `StackingRiskEnsemble`, `RULEstimator`, and `XAIAttributionEngine` from `ml_models/`, then passes results through `TelemetryMonitoringAgent` and `XAIAuditAgent`.
-4. **Persistence** (`db/database.py`) stores the audit record in MongoDB (`telemetry_audits`) if `MONGODB_URI` is configured, or in SQLite (`db/flightguard.db`) locally.
+4. **Persistence** (`db/database.py`) stores the audit record in the local SQLite database (`db/flightguard.db`, `telemetry_audits` table).
 5. **Response & UI** returns structured JSON (`TelemetryAuditResponse`) to the frontend, updating risk badges, RUL hours, XAI drivers, and the audit history table.
 
 ---
@@ -94,25 +95,21 @@ cd flightguard-autonomous-systems
 pip install -r requirements.txt
 ```
 
-### 2️⃣ Configure Environment Variables
+### 2️⃣ Optional Environment Variables
 
 **Windows (PowerShell):**
 
 ```powershell
-$env:MONGODB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority"
-$env:MONGO_DB_NAME="flightguard_db"
 $env:ALLOWED_ORIGINS="*"
 ```
 
 **Linux / macOS / Git Bash:**
 
 ```bash
-export MONGODB_URI="mongodb+srv://<username>:<password>@<cluster>.mongodb.net/?retryWrites=true&w=majority"
-export MONGO_DB_NAME="flightguard_db"
 export ALLOWED_ORIGINS="*"
 ```
 
-**Local Fallback:** If `MONGODB_URI` is not set, `db/database.py` automatically creates and uses `db/flightguard.db` (SQLite).
+`db/database.py` automatically creates and initializes `db/flightguard.db` on startup, so no external database configuration is needed.
 
 ### 3️⃣ Start the FastAPI Backend
 
@@ -144,8 +141,8 @@ pytest -v
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/` | Service health and active database backend status |
-| `GET` | `/health` | Health probe returning API status and DB metadata |
+| `GET` | `/` | Service health and active SQLite database status |
+| `GET` | `/health` | Health probe returning API status and SQLite DB metadata |
 | `POST` | `/audit` | Runs ML + multi-agent audit on telemetry input and persists the record (`201 Created`) |
 | `GET` | `/audits` | Lists saved audits (`?limit=50&risk_tier=CRITICAL\|ELEVATED\|MODERATE\|NOMINAL\|ALL`) |
 
@@ -170,8 +167,7 @@ pytest -v
 | 📦 **Source Code** | GitHub | [github.com](https://github.com/) | [pushkars17/flightguard-autonomous-systems](https://github.com/pushkars17/flightguard-autonomous-systems) |
 | 🎨 **Frontend** (HTML/CSS/JS) | ▲ Vercel | [vercel.com](https://vercel.com/) | [flightguard-autonomous-systems.vercel.app](https://flightguard-autonomous-systems.vercel.app) |
 | ⚡ **Backend** (FastAPI) | 🚀 Render | [render.com](https://render.com/) | [flightguard-api.onrender.com](https://flightguard-api.onrender.com) |
-| 🗄️ **Database** (cloud) | 🍃 MongoDB Atlas | [mongodb.com/atlas](https://www.mongodb.com/atlas) | Connected via `MONGODB_URI` |
-| 💾 **Database** (local fallback) | SQLite | [sqlite.org](https://www.sqlite.org/) | `db/flightguard.db` |
+| 💾 **Database** | SQLite | [sqlite.org](https://www.sqlite.org/) | `db/flightguard.db` |
 
 > Interactive API docs: [flightguard-api.onrender.com/docs](https://flightguard-api.onrender.com/docs)
 
