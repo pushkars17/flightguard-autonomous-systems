@@ -82,6 +82,7 @@ flightguard-autonomous-systems/
 ├── .gitignore
 ├── .gitattributes
 ├── requirements.txt
+├── LICENSE.txt
 └── README.md
 ```
 
